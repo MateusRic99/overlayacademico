@@ -1,0 +1,18 @@
+{
+  "name": "overlay-academico",
+  "version": "1.0.0",
+  "description": "Overlay Acadêmico - Bloco de notas flutuante para estudos com organização por Curso, Disciplina e Unidade, compilação e exportação para PDF e DOCX.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": ["overlay", "estudos", "academico", "notas", "docx", "pdf"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "docx": "^9.2.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1"
+  }
+}

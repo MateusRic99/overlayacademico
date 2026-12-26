@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overlay Acadêmico</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="mode-expanded">
+
+  <!-- ============================================== -->
+  <!-- 1. BUBBLE FLUTUANTE (Modo Minimizado / Ícone)   -->
+  <!-- ============================================== -->
+  <div id="floating-bubble" title="Abrir Overlay Acadêmico (Alt+N)">
+    <div class="bubble-icon">
+      <i class="fa-solid fa-graduation-cap"></i>
+    </div>
+    <span class="bubble-badge" id="bubble-badge">Notas</span>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 2. PAINEL EXPANDIDO (Modo Bloco de Notas)       -->
+  <!-- ============================================== -->
+  <div id="expanded-panel">
+    
+    <!-- Barra Superior / Header de Controle e Arraste -->
+    <header class="panel-header">
+      <div class="header-drag-zone">
+        <i class="fa-solid fa-graduation-cap header-logo-icon"></i>
+        <span class="header-title">Overlay Acadêmico</span>
+        <span class="header-shortcut" title="Atalho global para abrir/ocultar">Alt+N</span>
+      </div>
+
+      <div class="header-controls">
+        <!-- Controle de Opacidade / Transparência -->
+        <div class="opacity-control" title="Ajustar transparência para ler atrás do bloco">
+          <i class="fa-solid fa-eye-slash opacity-icon"></i>
+          <input type="range" id="opacity-slider" min="0.3" max="1" step="0.05" value="0.96">
+        </div>
+
+        <!-- Fixar sempre no topo -->
+        <button id="btn-pin" class="ctrl-btn active" title="Fixar sempre visível por cima de outras janelas">
+          <i class="fa-solid fa-thumbtack"></i>
+        </button>
+
+        <!-- Minimizar para ícone flutuante -->
+        <button id="btn-collapse" class="ctrl-btn" title="Minimizar para ícone no canto">
+          <i class="fa-solid fa-compress"></i>
+        </button>
+
+        <!-- Fechar aplicação -->
+        <button id="btn-close" class="ctrl-btn close-btn" title="Fechar Overlay">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navegação Hierárquica: Curso > Disciplina > Unidade -->
+    <section class="hierarchy-bar">
+      <!-- Seletor de Curso -->
+      <div class="hierarchy-item">
+        <label><i class="fa-solid fa-book"></i> Curso:</label>
+        <div class="select-wrapper">
+          <select id="select-course"></select>
+          <button id="btn-new-course" class="mini-btn" title="Novo Curso"><i class="fa-solid fa-plus"></i></button>
+          <button id="btn-edit-course" class="mini-btn-ghost" title="Renomear / Gerenciar Curso"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+        </div>
+      </div>
+
+      <!-- Seletor de Disciplina -->
+      <div class="hierarchy-item">
+        <label><i class="fa-solid fa-layer-group"></i> Disciplina:</label>
+        <div class="select-wrapper">
+          <select id="select-discipline"></select>
+          <button id="btn-new-discipline" class="mini-btn" title="Nova Disciplina"><i class="fa-solid fa-plus"></i></button>
+          <button id="btn-edit-discipline" class="mini-btn-ghost" title="Renomear / Gerenciar Disciplina"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seletor de Unidades (Abas horizontais) -->
+    <section class="units-bar">
+      <div class="units-scroll-container" id="units-tab-list">
+        <!-- Renderizado dinamicamente -->
+      </div>
+      <button id="btn-new-unit" class="btn-add-unit" title="Adicionar Nova Unidade">
+        <i class="fa-solid fa-plus"></i> Nova Unidade
+      </button>
+    </section>
+
+    <!-- Barra de Ferramentas do Editor -->
+    <section class="editor-toolbar">
+      <div class="toolbar-group">
+        <button type="button" data-cmd="formatBlock" data-val="h2" class="tool-btn" title="Título Principal"><b>H1</b></button>
+        <button type="button" data-cmd="formatBlock" data-val="h3" class="tool-btn" title="Subtítulo"><b>H2</b></button>
+        <button type="button" data-cmd="formatBlock" data-val="p" class="tool-btn" title="Parágrafo Normal">¶</button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="toolbar-group">
+        <button type="button" data-cmd="bold" class="tool-btn" title="Negrito (Ctrl+B)"><i class="fa-solid fa-bold"></i></button>
+        <button type="button" data-cmd="italic" class="tool-btn" title="Itálico (Ctrl+I)"><i class="fa-solid fa-italic"></i></button>
+        <button type="button" data-cmd="underline" class="tool-btn" title="Sublinhado (Ctrl+U)"><i class="fa-solid fa-underline"></i></button>
+        <button type="button" data-cmd="strikeThrough" class="tool-btn" title="Tachado"><i class="fa-solid fa-strikethrough"></i></button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Marca-texto acadêmico -->
+      <div class="toolbar-group">
+        <button type="button" id="btn-hl-yellow" class="tool-btn highlight-btn hl-yellow" title="Marca-texto Amarelo">
+          <i class="fa-solid fa-highlighter"></i>
+        </button>
+        <button type="button" id="btn-hl-green" class="tool-btn highlight-btn hl-green" title="Marca-texto Verde">
+          <i class="fa-solid fa-highlighter"></i>
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="toolbar-group">
+        <button type="button" data-cmd="insertUnorderedList" class="tool-btn" title="Lista com Marcadores"><i class="fa-solid fa-list-ul"></i></button>
+        <button type="button" data-cmd="insertOrderedList" class="tool-btn" title="Lista Numerada"><i class="fa-solid fa-list-ol"></i></button>
+        <button type="button" data-cmd="formatBlock" data-val="blockquote" class="tool-btn" title="Citação / Conceito"><i class="fa-solid fa-quote-left"></i></button>
+        <button type="button" data-cmd="insertHorizontalRule" class="tool-btn" title="Linha Divisória"><i class="fa-solid fa-minus"></i></button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Inserções rápidas de estudo -->
+      <div class="toolbar-group quick-tags">
+        <button type="button" id="btn-insert-concept" class="quick-tag-btn" title="Inserir Caixa de Conceito Chave">
+          <i class="fa-solid fa-lightbulb"></i> Conceito
+        </button>
+        <button type="button" id="btn-insert-warning" class="quick-tag-btn warning" title="Inserir Ponto de Atenção / Prova">
+          <i class="fa-solid fa-triangle-exclamation"></i> Atenção
+        </button>
+      </div>
+    </section>
+
+    <!-- Área de Conteúdo / Bloco de Anotações -->
+    <main class="editor-container">
+      <div id="unit-title-display" class="unit-banner">
+        <span class="unit-tag">UNIDADE ATIVA</span>
+        <h2 id="current-unit-name" contenteditable="false">Unidade 1 - Fundamentos e Contexto</h2>
+        <button id="btn-rename-unit" class="icon-action-btn" title="Renomear esta unidade"><i class="fa-solid fa-pen-to-square"></i></button>
+      </div>
+
+      <div 
+        id="editor" 
+        class="note-editor" 
+        contenteditable="true" 
+        spellcheck="true"
+        placeholder="Comece a anotar o conteúdo estudado aqui... (Use atalhos de formatação ou a barra de ferramentas)">
+      </div>
+    </main>
+
+    <!-- Barra de Rodapé: Status + Botão de Compilação & Exportação -->
+    <footer class="panel-footer">
+      <div class="footer-status">
+        <span id="save-status" class="status-indicator"><i class="fa-solid fa-circle-check"></i> Salvo</span>
+        <span class="status-stats" id="word-count">0 palavras &bull; 0 caracteres</span>
+      </div>
+
+      <div class="footer-actions">
+        <!-- BOTÃO PRINCIPAL DE COMPILAÇÃO E EXPORTAÇÃO -->
+        <button id="btn-open-compile" class="btn-compile">
+          <i class="fa-solid fa-file-export"></i> Compilar & Exportar
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 3. MODAL DE COMPILAÇÃO E EXPORTAÇÃO (PDF/DOCX) -->
+  <!-- ============================================== -->
+  <div id="compile-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fa-solid fa-layer-group"></i>
+          <h3>Compilar Anotações para Exportação</h3>
+        </div>
+        <button id="btn-close-modal" class="ctrl-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="compile-scope-selector">
+          <label class="scope-label">Escopo da Compilação:</label>
+          <div class="scope-options">
+            <label class="radio-card">
+              <input type="radio" name="compile-scope" value="unit" checked>
+              <div class="radio-content">
+                <strong>Apenas a Unidade Atual</strong>
+                <span>Exporta somente o conteúdo da unidade selecionada</span>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="compile-scope" value="discipline">
+              <div class="radio-content">
+                <strong>Toda a Disciplina</strong>
+                <span>Compila todas as unidades desta disciplina com sumário</span>
+              </div>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="compile-scope" value="course">
+              <div class="radio-content">
+                <strong>Todo o Curso</strong>
+                <span>Compila todas as disciplinas e unidades do curso</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Pré-visualização do Documento Compilado -->
+        <div class="preview-container">
+          <div class="preview-header">
+            <span><i class="fa-regular fa-file-lines"></i> Pré-visualização da Compilação</span>
+            <span id="preview-meta" class="preview-meta">1 unidade selecionada</span>
+          </div>
+          <div id="compile-preview" class="preview-body">
+            <!-- Conteúdo montado em tempo real -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-copy-compiled" class="btn-secondary" title="Copiar texto compilado formatado">
+          <i class="fa-regular fa-copy"></i> Copiar Tudo
+        </button>
+
+        <div class="export-actions">
+          <!-- EXPORTAR DOCX (WORD) -->
+          <button id="btn-export-docx" class="btn-action docx">
+            <i class="fa-solid fa-file-word"></i> Exportar DOCX
+          </button>
+
+          <!-- EXPORTAR PDF -->
+          <button id="btn-export-pdf" class="btn-action pdf">
+            <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Gerenciamento (Adicionar / Renomear / Excluir) -->
+  <div id="manage-modal" class="modal-overlay hidden">
+    <div class="modal-card mini">
+      <div class="modal-header">
+        <h4 id="manage-modal-title">Novo Item</h4>
+        <button id="btn-close-manage" class="ctrl-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <label id="manage-input-label" for="manage-input-text">Nome:</label>
+        <input type="text" id="manage-input-text" class="input-field" placeholder="Digite o nome...">
+      </div>
+      <div class="modal-footer space-between">
+        <button id="btn-delete-item" class="btn-danger hidden"><i class="fa-solid fa-trash"></i> Excluir</button>
+        <div class="modal-footer-end">
+          <button id="btn-cancel-manage" class="btn-secondary">Cancelar</button>
+          <button id="btn-save-manage" class="btn-primary">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
